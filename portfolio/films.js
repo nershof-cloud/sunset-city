@@ -1,3 +1,4 @@
+(() => {
 const works = [
   {
     slug: "kotlin-effect",
@@ -168,3 +169,4 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+})();
