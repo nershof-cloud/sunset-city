@@ -60,10 +60,19 @@ global.requestAnimationFrame = (cb) => { rafCb = cb; return 1; };
 global.setTimeout = () => 0; // silence toasts
 
 // --- load the game (builds the whole city + spawns everything) ---
+require('../portfolio/geography.js');
+require('./streets.js');
+THREE.TextureLoader.prototype.load = () => new THREE.Texture();
 require('./game.js');
 const DBG = global.window.__DBG;
 if (!DBG) throw new Error('debug hook missing');
 
+const district=window.PoblenouDistrict;
+for(const venue of district.venues){
+  const path=district.route(district.spawn.x,district.spawn.z,venue.gate.x,venue.gate.z);
+  if(path.length<3 || Math.hypot(...path.at(-1).map((n,i)=>n-[venue.gate.x,venue.gate.z][i]))>.1)
+    throw Error('Unreachable screening: '+venue.name);
+}
 function fireKey(code, type) {
   (winHandlers[type] || []).forEach(fn => fn({ code, repeat: false, preventDefault() {} }));
 }
@@ -96,6 +105,8 @@ down('KeyW');  frames(120);       // start game, walk north
 up('KeyW');
 down('KeyS');  frames(120);       // walk south past the parked Stallion
 up('KeyS');
+const starter=DBG.cars[0];
+DBG.player.pos.x=starter.pos.x+1.5;DBG.player.pos.z=starter.pos.z;
 down('KeyE');  frames(2);  up('KeyE');   // enter the car
 if (DBG.player.state !== 'drive') throw new Error('failed to enter car');
 console.log('entered car:', DBG.player.car.type.name);
@@ -130,13 +141,14 @@ if (DBG.player.state !== 'drive') throw new Error('failed to re-enter car');
 console.log('re-entered:', DBG.player.car.type.name, '(' + DBG.player.car.mode + ')');
 const car = DBG.player.car;
 const victim = DBG.peds.find(p => p.state !== 'down');
-// stage on a clear stretch of the spawn road (z=270), ped facing the traffic
-victim.pos.x = 300; victim.pos.z = 270;
-victim.corners = null;                    // stand still for the setup
-victim.state = 'walk';
-car.pos.x = 293; car.pos.z = 270;
-car.h = -Math.PI / 2;                     // face east: forward = (+1, 0)
-car.vel.x = 14; car.vel.z = 0;            // already rolling — no escape
+// Stage this interaction along the centre of a mapped driving lane.
+const network=window.createNavigation(window.districtMap);
+const stretch=network.segments.find(s=>s.length>40 && s.width>=8 && Math.abs(s.a[0])<420 && Math.abs(s.a[1])<380);
+const dx=stretch.dx/stretch.length,dz=stretch.dz/stretch.length;
+victim.pos.x=stretch.a[0]+stretch.dx*.55;victim.pos.z=stretch.a[1]+stretch.dz*.55;
+victim.corners=null;victim.state='walk';
+car.pos.x=victim.pos.x-6*dx;car.pos.z=victim.pos.z-6*dz;
+car.h=Math.atan2(-dx,-dz);car.vel.x=19*dx;car.vel.z=19*dz;
 down('KeyW'); frames(70); up('KeyW');
 console.log('run-over test: victim state =', victim.state);
 if (victim.state !== 'down') throw new Error('ped was not knocked down by car');
@@ -294,6 +306,7 @@ DBG.startMission('hot');
 frames(2);
 if (!DBG.mission.active) throw new Error('hot goods run did not start');
 if (DBG.wanted.heat < 300) throw new Error('hot goods did not trip the alarm (heat ' + DBG.wanted.heat.toFixed(0) + ')');
+DBG.player.invulnT=0; // Exercise lethal damage independently of previous traffic hits.
 console.log('hot goods: instant heat', DBG.wanted.heat.toFixed(0), '· stars', DBG.wanted.stars);
 DBG.damagePlayer(999);
 frames(250);                            // wasted → respawn → mission failed

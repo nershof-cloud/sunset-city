@@ -1,15 +1,9 @@
-# 🌆 Sunset City — a GTA-style top-down joyride
+# El Poblenou — Nik Ershov’s film portfolio
+A top-down driving game built on Sunset City. The road network, building footprints, mini-map, district guide and screening entrances share a local east/south coordinate system measured in metres. Spawn at Rambla del Poblenou and Carrer de Pallars. The playable area is 1,408 × 1,210 m.
 
-[![Live demo](https://img.shields.io/badge/live-demo-4f8cff?style=flat-square)](https://itslucas02.github.io/sunset-city/)
+Serve the checkout with `python -m http.server` and open `http://localhost:8000`.
 
-A GTA 1/2-style game that runs in any desktop browser. One self-contained
-HTML file, built with **three.js** — no image, model, or audio assets;
-the whole city is procedural.
-
-## ▶️ Play
-
-Open **`index.html`** (double-click it — works fully offline), or play the
-hosted build](https://itslucas02.github.io/sunset-city/).
+Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). Aerial imagery © Institut Cartogràfic i Geològic de Catalunya, Ortofoto Territorial 2025, cropped and reprojected under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Facades, building heights and traffic rules are game approximations.
 
 | Key | Action |
 |---|---|
@@ -23,8 +17,7 @@ hosted build](https://itslucas02.github.io/sunset-city/).
 
 ## Features
 
-- **Procedural city** — 10×10 blocks, 221 buildings (taller downtown), parks,
-  sidewalks, crosswalks, lane markings, street lamps, trees
+- **Poblenou** — real street geometry and building footprints, with north-up aerial imagery.
 - **Arcade driving** — 6 car models with grip/drift, reverse, body roll,
   speed-sensitive steering
 - **Living city** — traffic AI on a right-hand-traffic lane graph (routes at
@@ -81,4 +74,4 @@ python3 build.py         # rebuild index.html
 ## Notes
 
 - three.js is vendored (r128, MIT license © three.js authors)
-- Everything else in this repo: do whatever you like
+- See the map and imagery attribution above for geographic assets.
