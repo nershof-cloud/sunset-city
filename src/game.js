@@ -307,7 +307,9 @@ function buildCity(){
       }
     }else{
       plotItems.push({p:[cx,0.11,cz],s:[BLOCK-2*SIDEWALK,0.22,BLOCK-2*SIDEWALK]});
-      if(envelopes.length){
+      if(window.addSurveyedVenues && ((i===4 && j===4)||(i===5 && j===5))){
+        // Surveyed venue meshes and colliders are installed below.
+      }else if(envelopes.length){
         for(const [x,z,w,d,h] of envelopes)addBuilding(i*P+x,j*P+z,w,d,h,plinthItems,acItems);
       }else{
         genBlockBuildings(bx,bz,plinthItems,acItems);
@@ -333,19 +335,7 @@ function buildCity(){
   }
   makeInstanced(new THREE.CylinderGeometry(.72,1.08,1,12),matOf(0x9f694b),shafts,true,true);
   makeInstanced(new THREE.CylinderGeometry(.83,.83,.38,12),matOf(0x744e40),caps,true,true);
-  // Sala Beckett's industrial roof lights and Can Felipa's dormered main roof.
-  const skylights=[],ridges=[];
-  for(let x=230;x<=243;x+=3.1){
-    skylights.push({p:[x,9.55,250],s:[1.3,.48,10]});
-    ridges.push({p:[x-.7,9.46,250],s:[.19,.38,10.4]});
-  }
-  makeInstanced(unitBox,matOf(0x88a7ac),skylights,true,true);
-  makeInstanced(unitBox,matOf(0xc0b8a4),ridges,true,true);
-  const mansard=new THREE.Mesh(new THREE.CylinderGeometry(1,1.30,2.5,4,1,false,Math.PI/4),matOf(0x56636b));
-  mansard.scale.set(5.1,1,8.8);mansard.position.set(287,13.4,291);
-  mansard.castShadow=true;scene.add(mansard);
-  const dormers=[-4.5,0,4.5].map(offset=>({p:[290,13.6,291+offset],s:[1.3,1.7,1.4]}));
-  makeInstanced(unitBox,matOf(0xdac3a4),dormers,true,true);
+  window.addSurveyedVenues?.(scene, THREE, registerAABB);
 
   // dashed centerlines
   const dashItems=[];
@@ -2097,7 +2087,7 @@ function daynightTick(dt){
 // ----------------------------- 11. audio -------------------------------------
 const SFX={
   ctx:null,master:null,engOsc1:null,engOsc2:null,engFilter:null,engGain:null,
-  skidGain:null,noiseBuf:null,muted:false,
+  skidGain:null,noiseBuf:null,muted:true,
   init(){
     if(this.ctx)return;
     try{
@@ -2105,7 +2095,7 @@ const SFX={
       if(!AC)return;
       this.ctx=new AC();
       this.master=this.ctx.createGain();
-      this.master.gain.value=0.5;
+      this.master.gain.value=this.muted?0:0.5;
       this.master.connect(this.ctx.destination);
       const len=(this.ctx.sampleRate*0.3)|0;
       const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
@@ -2290,10 +2280,24 @@ const SFX={
   toggle(){
     this.muted=!this.muted;
     if(this.master)this.master.gain.value=this.muted?0:0.5;
+    if(window.portfolioUI){
+      try{localStorage.setItem('pob.sound',this.muted?'off':'on')}catch{}
+      updateSoundButton();
+    }
     return this.muted;
   }
 };
 
+function updateSoundButton(){
+  const button=document.getElementById('sound');
+  button.textContent=SFX.muted?'Game sound off':'Game sound on';
+  button.setAttribute('aria-pressed',String(!SFX.muted));
+}
+if(window.portfolioUI){
+  try{SFX.muted=localStorage.getItem('pob.sound')!=='on'}catch{}
+  updateSoundButton();
+  document.getElementById('sound').onclick=()=>SFX.toggle();
+}
 // ----------------------------- 12. HUD / input -------------------------------
 const titleEl=document.getElementById('title');
 const hintEl=document.getElementById('hint');
@@ -2334,6 +2338,7 @@ const keyState={f:0,b:0,l:0,r:0,run:0,hb:0};
 const KEYMAP={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'run',ShiftRight:'run',Space:'hb'};
 window.addEventListener('keydown',e=>{
   if(window.portfolioUI?.showing())return;
+  if(e.target?.closest?.("button,a") && (e.code==="Space" || e.code==="Enter"))return;
   if(!started)startGame();
   const k=KEYMAP[e.code];
   if(k){keyState[k]=1;e.preventDefault();}
