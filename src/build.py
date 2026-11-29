@@ -3,7 +3,7 @@
 import pathlib
 
 ROOT = pathlib.Path(__file__).parent
-OUT = pathlib.Path('/home/user/gta-topdown.html')
+OUT = ROOT.parent / 'index.html'
 
 html = (ROOT / 'index.template.html').read_text()
 three = (ROOT / 'three.min.js').read_text()

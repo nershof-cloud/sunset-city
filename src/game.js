@@ -35,8 +35,38 @@ const SIDEWALK=3.5;
 const LANE=3.6;             // driving lane offset from road centerline
 const PARK_LANE=7.3;        // parked-car offset from road centerline
 
+// Barcelona streets have been rotated and their spacing compressed onto the native lane graph.
+// Projected building envelopes, green-space samples and chimney positions: © OpenStreetMap contributors, ODbL.
+// Envelopes are simplified into the engine's native axis-aligned footprints.
+const poblenouBlocks=[
+  [],[],[],null,null,[[35.4,34.0,5.2,13.6,9.4],[18.6,35.4,5.2,10.8,14.0]],[[38.2,17.2,5.2,8.0,18.7],[28.4,15.8,8.0,5.2,28.1],[25.6,38.2,8.0,5.2,14.0]],[[36.8,22.8,8.0,8.0,18.7],[25.6,27.0,8.0,5.2,9.4]],null,[],
+  [],[[27.0,27.0,5.2,27.6,4.7]],null,null,[[35.4,22.8,5.2,13.6,21.1],[32.6,35.4,5.2,10.8,21.1]],[[15.8,36.8,5.2,8.0,9.4]],[[24.2,35.4,5.2,10.8,21.1]],[[17.2,38.2,8.0,5.2,11.7]],[[20.0,36.8,13.6,8.0,23.4],[31.2,28.4,8.0,8.0,23.4],[22.8,28.4,8.0,8.0,23.4]],[[34.0,36.8,8.0,8.0,18.7]],
+  [[28.4,38.2,13.6,5.2,3],[28.4,32.6,13.6,5.2,3]],[[29.8,22.8,22.0,8.0,14.8]],[],[[31.2,34.0,19.2,8.0,34],[35.4,17.2,10.8,8.0,16.4]],[[29.8,27.0,5.2,27.6,18.7]],null,[[24.2,20.0,5.2,8.0,14.0],[17.2,21.4,8.0,5.2,16.4]],[[36.8,35.4,8.0,10.8,3],[24.2,36.8,10.8,8.0,4.7],[17.2,25.6,8.0,8.0,21.1],[35.4,22.8,5.2,8.0,11.7]],[[20.0,28.4,13.6,8.0,16.4],[29.8,34.0,5.2,13.6,21.1]],[[35.4,20.0,5.2,13.6,18.7],[27.0,18.6,5.2,10.8,18.7]],
+  [[21.4,29.8,16.4,22.0,4.7],[35.4,27.0,5.2,27.6,7.0]],[[15.8,29.8,5.2,10.8,18.7],[15.8,18.6,5.2,10.8,16.4]],[],[[22.8,15.8,8.0,5.2,18.7]],[[34.0,32.6,13.6,16.4,7.0]],[[22.8,31.2,8.0,19.2,16.4],[34.0,32.6,8.0,16.4,16.4],[15.8,29.8,5.2,22.0,16.4]],[[35.4,38.2,10.8,5.2,14.0],[27.0,36.8,5.2,8.0,14.0],[18.6,36.8,5.2,8.0,14.0]],[[21.4,18.6,10.8,10.8,16.4],[35.4,21.4,5.2,16.4,21.1]],null,[],
+  [[29.8,31.2,16.4,8.0,11.7]],[[35.4,18.6,10.8,10.8,9.4],[18.6,15.8,10.8,5.2,18.7]],[[31.2,34.0,19.2,8.0,30.4],[35.4,20.0,10.8,13.6,21.1]],[[22.8,36.8,19.2,8.0,4.7]],[[21,34,18,13,9],[34,34,8,13,8],[19,18,10,6,5]],null,[[32.6,18.6,5.2,10.8,9.4],[34.0,38.2,8.0,5.2,4.7],[34.0,32.6,8.0,5.2,3],[34.0,27.0,8.0,5.2,3],[24.2,31.2,5.2,8.0,11.7]],[[15.8,22.8,5.2,19.2,21.1],[24.2,28.4,5.2,13.6,11.7],[15.8,36.8,5.2,8.0,21.1]],[[28.4,20.0,24.8,8.0,16.4]],[[22.8,36.8,19.2,8.0,16.4]],
+  [[25.6,22.8,19.2,13.6,4.7],[18.6,38.2,10.8,5.2,7.0]],[[25.6,17.2,13.6,8.0,18.7],[21.4,34.0,5.2,13.6,16.4]],[[27.0,22.8,27.6,19.2,16.4]],[[38.2,34.0,5.2,8.0,18.7]],[[17.2,29.8,8.0,22.0,16.4],[32.6,17.2,10.8,8.0,14.0],[20.0,15.8,13.6,5.2,23.4]],[[17,21,10,17,12],[26,21,8,17,11],[21,34,16,7,15]],[[29.8,24.2,5.2,16.4,9.4],[38.2,28.4,5.2,13.6,3]],[[21.4,27.0,5.2,27.6,11.7]],[[25.6,15.8,19.2,5.2,9.4],[34.0,35.4,8.0,5.2,11.7],[34.0,27.0,8.0,5.2,11.7]],[[32.6,24.2,5.2,16.4,4.7],[15.8,21.4,5.2,16.4,3],[24.2,20.0,5.2,8.0,11.7]],
+  [[29.8,28.4,16.4,13.6,32.8],[15.8,22.8,5.2,8.0,18.7]],[[32.6,36.8,10.8,8.0,16.4]],[[21.4,17.2,16.4,8.0,18.7]],[[36.8,24.2,8.0,22.0,16.4],[18.6,17.2,10.8,8.0,9.4]],[[31.2,24.2,8.0,10.8,11.7],[31.2,36.8,8.0,8.0,14.0],[20.0,35.4,8.0,5.2,9.4],[17.2,15.8,8.0,5.2,4.7]],[[27.0,29.8,10.8,5.2,21.1],[27.0,18.6,5.2,10.8,9.4],[32.6,17.2,5.2,8.0,14.0],[28.4,35.4,8.0,5.2,14.0],[17.2,29.8,8.0,5.2,11.7]],[[28.4,22.8,8.0,8.0,9.4],[38.2,21.4,5.2,10.8,11.7],[38.2,31.2,5.2,8.0,11.7],[36.8,38.2,8.0,5.2,11.7]],[[27.0,32.6,10.8,10.8,11.7],[36.8,36.8,8.0,8.0,9.4]],[[25.6,20.0,13.6,13.6,16.4],[25.6,29.8,19.2,5.2,18.7],[28.4,38.2,13.6,5.2,7.0],[35.4,18.6,5.2,10.8,16.4],[15.8,18.6,5.2,10.8,16.4],[15.8,36.8,5.2,8.0,4.7]],[[32.6,28.4,5.2,19.2,11.7],[15.8,24.2,5.2,16.4,4.7]],
+  [[27.0,20.0,10.8,8.0,21.1]],[[20.0,27.0,13.6,5.2,30.4]],[[24.2,31.2,22.0,8.0,16.4]],[[25.6,38.2,24.8,5.2,14.0]],[[25.6,20.0,13.6,8.0,7.0]],[[18.6,20.0,10.8,13.6,16.4],[17.2,36.8,8.0,8.0,9.4]],[[28.4,36.8,8.0,8.0,18.7],[24.2,15.8,10.8,5.2,18.7]],[],[],[[15.8,22.8,5.2,8.0,21.1]],
+  [],[],null,[[29.8,36.8,22.0,8.0,18.7],[29.8,18.6,5.2,10.8,9.4],[21.4,18.6,5.2,10.8,9.4]],[[31.2,17.2,8.0,8.0,14.0],[31.2,35.4,8.0,5.2,11.7],[15.8,28.4,5.2,8.0,9.4]],[[32.6,32.6,16.4,16.4,4.7]],[[22.8,29.8,8.0,22.0,18.7],[17.2,15.8,8.0,5.2,4.7]],[[38.2,35.4,5.2,10.8,9.4],[27.0,28.4,5.2,8.0,9.4]],[[18.6,35.4,10.8,10.8,7.0],[36.8,36.8,8.0,8.0,14.0],[20.0,15.8,8.0,5.2,21.1]],[[32.6,17.2,10.8,8.0,14.0],[17.2,15.8,8.0,5.2,9.4]],
+  [],[],[[20.0,17.2,13.6,8.0,9.4],[20.0,29.8,8.0,10.8,30.4]],[[29.8,35.4,10.8,10.8,11.7],[18.6,35.4,10.8,10.8,9.4]],[[36.8,18.6,8.0,10.8,14.0],[18.6,22.8,10.8,8.0,7.0],[18.6,29.8,10.8,5.2,4.7],[36.8,32.6,8.0,5.2,11.7],[17.2,15.8,8.0,5.2,4.7]],[[22.8,22.8,13.6,19.2,14.8],[35.4,18.6,5.2,10.8,4.7]],[[34.0,27.0,8.0,5.2,4.7],[31.2,32.6,8.0,5.2,11.7],[17.2,18.6,8.0,5.2,4.7]],[[35.4,34.0,10.8,13.6,7.0]],[[36.8,35.4,8.0,10.8,7.0]],[[38.2,17.2,5.2,8.0,3]]
+];
+const poblenouChimneys=[[69,447,24.2],[471,255,24.2],[35.0,309,24.2],[450.9,291.0,24.2],[285,525,24.2],[147,69,24.2],[501,501,24.2],[255,201,27.3],[123,447,27.3]];
+const crossStreets=['Carrer del Perú','Carrer de Bolívia','Carrer de Tànger',"Carrer de Sancho d’Àvila",'Carrer de Pere IV','Camí Antic de València','Carrer de Pallars','Carrer de Pujades','Carrer de Llull','Carrer de Ramon Turró','Carrer del Taulat'];
+const longStreets=['Carrer de Bac de Roda','Carrer d’Espronceda','Carrer de Lope de Vega','Carrer de Bilbao','Plaça de Josep M. Huertas Claveria','Carrer de Batista','Carrer de Marià Aguiló','Rambla del Poblenou','Carrer de la Llacuna','Carrer de Roc Boronat','Carrer de la Ciutat de Granada'];
+const poblenouVenues=[
+  {id:'kotlin-effect',name:'Sala Beckett',x:237,z:250,gate:{x:236,z:266.4}},
+  {id:'command-completion',name:'Can Felipa',x:287,z:291,gate:{x:280,z:273.6}}
+];
+window.PoblenouDistrict={
+  venues:poblenouVenues,spawn:{x:243,z:262.7},
+  streetAt(x,z){
+    const i=clamp(Math.round(x/P),0,N),j=clamp(Math.round(z/P),0,N);
+    return Math.abs(x-i*P)<Math.abs(z-j*P)?crossStreets[i]:longStreets[j];
+  }
+};
+
 // ----------------------------- 2. renderer / scene ---------------------------
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=window.createGameRenderer ? window.createGameRenderer() : new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.shadowMap.enabled=true;
@@ -249,10 +279,10 @@ function buildCity(){
   // ground: grass everywhere, asphalt city pad
   const grass=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),matOf(0x6b8f4e));
   grass.rotation.x=-Math.PI/2;grass.position.set(CITY/2,-0.06,CITY/2);
-  grass.receiveShadow=true;scene.add(grass);
+  grass.renderOrder=-100;grass.receiveShadow=true;scene.add(grass);
   const asph=new THREE.Mesh(new THREE.PlaneGeometry(CITY+2*RH+36,CITY+2*RH+36),matOf(0x3b3e44));
   asph.rotation.x=-Math.PI/2;asph.position.set(CITY/2,0,CITY/2);
-  asph.receiveShadow=true;scene.add(asph);
+  asph.renderOrder=-99;asph.receiveShadow=true;scene.add(asph);
 
   const sidewalkItems=[],plotItems=[],parkItems=[],plinthItems=[],acItems=[];
   const trunkItems=[],folItemsA=[],folItemsB=[],poleItems=[],headItems=[];
@@ -264,7 +294,8 @@ function buildCity(){
   };
 
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
-    const park=(i===4&&j===4)||RNG()<0.13;
+    const envelopes=poblenouBlocks[j*N+i];
+    const park=envelopes===null;
     if(park)parkSet.add(i+','+j);
     const bx=i*P+RH,bz=j*P+RH,cx=bx+BLOCK/2,cz=bz+BLOCK/2;
     sidewalkItems.push({p:[cx,0.08,cz],s:[BLOCK,0.16,BLOCK]});
@@ -276,7 +307,11 @@ function buildCity(){
       }
     }else{
       plotItems.push({p:[cx,0.11,cz],s:[BLOCK-2*SIDEWALK,0.22,BLOCK-2*SIDEWALK]});
-      genBlockBuildings(bx,bz,plinthItems,acItems);
+      if(envelopes.length){
+        for(const [x,z,w,d,h] of envelopes)addBuilding(i*P+x,j*P+z,w,d,h,plinthItems,acItems);
+      }else{
+        genBlockBuildings(bx,bz,plinthItems,acItems);
+      }
     }
     // street lamps on one diagonal of corners
     const lc=[[bx+0.9,bz+0.9],[bx+BLOCK-0.9,bz+BLOCK-0.9]];
@@ -287,6 +322,30 @@ function buildCity(){
     if(RNG()<0.4)addTree(bx+BLOCK-1.2,bz+1.2,false);
     if(RNG()<0.4)addTree(bx+1.2,bz+BLOCK-1.2,false);
   }
+
+  // Brick chimney shafts and rim bands mark the surviving industrial sites. On crowded
+  // plots the stack rises through the factory roof, sharing the same ground collider.
+  const shafts=[],caps=[];
+  for(const [x,z,height] of poblenouChimneys){
+    shafts.push({p:[x,height/2,z],s:[1,height,1]});
+    caps.push({p:[x,height-.18,z]});
+    registerCircle(x,z,1.05);
+  }
+  makeInstanced(new THREE.CylinderGeometry(.72,1.08,1,12),matOf(0x9f694b),shafts,true,true);
+  makeInstanced(new THREE.CylinderGeometry(.83,.83,.38,12),matOf(0x744e40),caps,true,true);
+  // Sala Beckett's industrial roof lights and Can Felipa's dormered main roof.
+  const skylights=[],ridges=[];
+  for(let x=230;x<=243;x+=3.1){
+    skylights.push({p:[x,9.55,250],s:[1.3,.48,10]});
+    ridges.push({p:[x-.7,9.46,250],s:[.19,.38,10.4]});
+  }
+  makeInstanced(unitBox,matOf(0x88a7ac),skylights,true,true);
+  makeInstanced(unitBox,matOf(0xc0b8a4),ridges,true,true);
+  const mansard=new THREE.Mesh(new THREE.CylinderGeometry(1,1.30,2.5,4,1,false,Math.PI/4),matOf(0x56636b));
+  mansard.scale.set(5.1,1,8.8);mansard.position.set(287,13.4,291);
+  mansard.castShadow=true;scene.add(mansard);
+  const dormers=[-4.5,0,4.5].map(offset=>({p:[290,13.6,291+offset],s:[1.3,1.7,1.4]}));
+  makeInstanced(unitBox,matOf(0xdac3a4),dormers,true,true);
 
   // dashed centerlines
   const dashItems=[];
@@ -2274,6 +2333,7 @@ function toast(msg,dur){
 const keyState={f:0,b:0,l:0,r:0,run:0,hb:0};
 const KEYMAP={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'run',ShiftRight:'run',Space:'hb'};
 window.addEventListener('keydown',e=>{
+  if(window.portfolioUI?.showing())return;
   if(!started)startGame();
   const k=KEYMAP[e.code];
   if(k){keyState[k]=1;e.preventDefault();}
@@ -2298,7 +2358,7 @@ function startGame(){
   started=true;
   titleEl.classList.add('hide');
   SFX.init();SFX.resume();
-  setTimeout(()=>toast('WELCOME TO SUNSET CITY — GRAB A RIDE (E)'),450);
+  if(window.portfolioUI && player.state==='foot')tryEnterCar();
 }
 function updateHUD(){
   if(player.state==='drive'){
@@ -2465,7 +2525,7 @@ function updateCamera(dt){
   const lead=Math.min(spd*0.42,11);
   let tx=fx,tz=fz;
   if(spd>1){tx+=vx/spd*lead;tz+=vz/spd*lead;}
-  const hgt=drv?76+Math.min(spd,32)*0.5:70;
+  const hgt=window.portfolioUI && !started ? Math.max(158,125/camera.aspect) : drv?76+Math.min(spd,32)*0.5:70;
   const back=17+Math.min(spd,32)*0.14;
   const k=1-Math.exp(-4.5*dt),k2=1-Math.exp(-7*dt);
   camPos.x+=(tx-camPos.x)*k;
@@ -2568,6 +2628,7 @@ function tick(){
   last=now;
   if(dt>0.05)dt=0.05;
   if(dt<0)dt=0;
+  if(window.portfolioUI?.showing()){for(const k in keyState)keyState[k]=0;SFX.update(false,0,0,0,false,0);return}
   if(!paused)update(dt);
   updateCamera(dt);
   updateHUD();
@@ -2587,6 +2648,10 @@ function tick(){
   sun.target.position.set(fx,0,fz);
   sun.target.updateMatrixWorld();
   renderer.render(scene,camera);
+  if(window.portfolioUI && window.PoblenouDistrict){
+    camera.updateMatrixWorld();
+    window.portfolioUI.update(window.PoblenouDistrict,camera,focusX(),focusZ(),started);
+  }
 }
 tick();
 

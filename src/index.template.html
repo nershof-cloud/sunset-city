@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sunset City — top-down joyride</title>
+<title>Poblenou — Nik Ershov</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:#0b0e13;font-family:Arial,Helvetica,sans-serif}
@@ -55,8 +55,14 @@
   @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.15}}
   #errbox{position:fixed;top:0;left:0;right:0;z-index:99;display:none;background:#7a1f1a;color:#ffd8d2;font:12px monospace;padding:8px 12px;white-space:pre-wrap}
 </style>
+<link rel="stylesheet" href="portfolio/ui.css">
 </head>
 <body>
+<header class="creditline"><strong>Nik Ershov</strong><span>Creative Lead</span><a href="https://www.linkedin.com/in/nershov/">LinkedIn</a></header>
+<div id="pins" aria-label="Film screenings"><a href="#kotlin-effect" data-id="kotlin-effect"><small>Sala Beckett</small>The Kotlin Effect</a><a href="#command-completion" data-id="command-completion"><small>Can Felipa</small>Command Completion</a></div>
+<dialog id="detail" aria-label="Film screening"></dialog>
+<div class="touchdrive"><button data-gamekey="KeyA">←</button><button data-gamekey="KeyD">→</button><button data-gamekey="KeyE">Enter / exit</button><button data-gamekey="KeyS">Brake</button><button data-gamekey="KeyW">Gas</button></div>
+<a class="attribution" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><div class="tip">Poblenou · Select a screening or drive with WASD. Space to drift. E to enter or exit.</div>
 <div id="errbox"></div>
 <div id="vignette"></div>
 <div id="controls" class="ov">
@@ -100,6 +106,8 @@
 </div>
 <script>window.onerror=function(m){var e=document.getElementById('errbox');e.style.display='block';e.textContent+='Error: '+m+'\n';};</script>
 <script>/*__THREE__*/</script>
+<script src="portfolio/ui.js"></script><script src="portfolio/films.js"></script>
+<script src="src/canvas/Projector.js"></script><script src="src/canvas/CanvasRenderer.js"></script><script src="src/canvas/renderer.js"></script>
 <script>/*__GAME__*/</script>
 </body>
 </html>
