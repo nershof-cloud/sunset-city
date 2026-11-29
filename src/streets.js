@@ -159,14 +159,16 @@ window.createFootprints = function(buildings) {
 
 window.buildSurveyCity=function(scene,map,THREE,wallMats){
   const [west,north,east,south]=map.bounds;
-  function photo(file,bounds){
-    const texture=new THREE.TextureLoader().load('portfolio/geo/'+file+'.jpg');
+  function illustration(file,bounds){
+    const texture=new THREE.TextureLoader().load('portfolio/art/'+file+'.webp');
     texture.anisotropy=4;
-    return {material:new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}),bounds};
+    const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});
+    material.userData.canvasOverdraw=.65;
+    return {material,bounds};
   }
-  const all=photo('district',map.bounds);
-  const tiles=[photo('nw',[west,north,0,0]),photo('ne',[0,north,east,0]),
-    photo('sw',[west,0,0,south]),photo('se',[0,0,east,south])];
+  const all=illustration('district',map.bounds);
+  const tiles=[illustration('nw',[west,north,0,0]),illustration('ne',[0,north,east,0]),
+    illustration('sw',[west,0,0,south]),illustration('se',[0,0,east,south])];
   const tileAt=(x,z)=>tiles[(x>=0?1:0)+(z>=0?2:0)];
   // Local meshes allow frustum culling even with the software renderer.
   const chunks=new Map();

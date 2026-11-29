@@ -1,5 +1,5 @@
 # El Poblenou — Nik Ershov’s film portfolio
-A top-down driving game built on Sunset City. The road network, building footprints, mini-map, district guide and screening entrances share a local east/south coordinate system measured in metres. Spawn at Rambla del Poblenou and Carrer de Pallars. The playable area is 1,408 × 1,210 m.
+A top-down driving game built on Sunset City. The road network, building footprints, mini-map, district guide and screening entrances share a local east/south coordinate system measured in metres. Street surfaces and rooftop artwork are illustrated in the map coordinate system. Spawn at Rambla del Poblenou and Carrer de Pallars. The playable area is 1,408 × 1,210 m.
 
 Serve the checkout with `python -m http.server` and open `http://localhost:8000`.
 
@@ -17,7 +17,7 @@ Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/cop
 
 ## Features
 
-- **Poblenou** — real street geometry and building footprints, with north-up aerial imagery.
+- **Poblenou** — real street geometry and building footprints, with an illustrated ground and roof atlas.
 - **Arcade driving** — 6 car models with grip/drift, reverse, body roll,
   speed-sensitive steering
 - **Living city** — traffic AI on a right-hand-traffic lane graph (routes at

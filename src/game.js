@@ -98,19 +98,29 @@ function makeWallTex(wallHex){
   const g=c.getContext('2d');
   g.fillStyle='#'+wallHex.toString(16).padStart(6,'0');
   g.fillRect(0,0,128,128);
-  for(let r=0;r<4;r++)for(let q=0;q<4;q++){          // 4x4 window modules (3m each)
-    const x=q*32+6,y=r*32+6;
-    g.fillStyle='#1e2b37';g.fillRect(x,y,20,22);
-    if(RNG()<0.30){g.fillStyle='rgba(165,195,220,0.55)';g.fillRect(x+2,y+2,16,9);}
-    else if(RNG()<0.15){g.fillStyle='rgba(120,145,170,0.35)';g.fillRect(x+2,y+2,16,8);}
-    g.fillStyle='rgba(0,0,0,0.22)';g.fillRect(x,y+22,20,2);
+  // Repeating storeys with inset shutters, projecting sills and slim cornices.
+  for(let row=0;row<4;row++){
+    const floor=row*32;
+    g.fillStyle='#e7c9a04d';g.fillRect(0,floor,128,2);
+    g.fillStyle='#55474935';g.fillRect(0,floor+2,128,2);
+    for(let bay=0;bay<4;bay++){
+      const x=bay*32+8,y=floor+6;
+      // Keep the gameplay random stream independent of the art palette.
+      const lit=((row*7+bay*3+wallHex)%11)<2;
+      g.fillStyle='#453e3d';g.fillRect(x-1,y-1,15,21);
+      g.fillStyle=lit?'#c09c70':'#536669';g.fillRect(x,y,12,17);
+      g.fillStyle='#343f40';g.fillRect(x+5,y,1,18);
+      g.fillStyle='#737b65';g.fillRect(x-4,y,3,18);g.fillRect(x+13,y,3,18);
+      g.fillStyle='#dbbf99';g.fillRect(x-2,y+18,18,2);
+      g.fillStyle='#544b454d';g.fillRect(x,y+20,17,2);
+    }
   }
   const t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   return t;
 }
-const WALL_COLORS=[0x8f5a44,0xc9b48d,0x97a0a6,0xb59d76,0x67747d,0x7e918e,0x84644e,0xcdc6b4];
+const WALL_COLORS=[0xa97660,0xd6b492,0xa8aea4,0xc69d76,0x899492,0x9ca996,0xaf816a,0xdbceb0];
 const wallMats=WALL_COLORS.map(c=>new THREE.MeshLambertMaterial({map:makeWallTex(c)}));
 for(const material of wallMats)material.side=THREE.DoubleSide;
 const cars=[],peds=[],posts=[];
@@ -166,6 +176,11 @@ function buildCarMesh(T,colorHex){
   const cab=new THREE.Mesh(new THREE.BoxGeometry(T.w*0.84,T.cab.h,T.len*T.cab.l),matOf(0x1c2733));
   cab.position.set(0,bodyY+bodyH/2+T.cab.h/2-0.02,T.cab.z);
   cab.castShadow=true;g.add(cab);
+  const roofHeight=cab.position.y+T.cab.h/2+.025;
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(T.w*.72,.045,T.len*T.cab.l*.57),matOf(colorHex));
+  roof.position.set(0,roofHeight,T.cab.z+.05);g.add(roof);
+  const glass=new THREE.Mesh(new THREE.BoxGeometry(T.w*.74,.035,T.len*T.cab.l*.24),matOf(0x6c9198));
+  glass.position.set(0,roofHeight,T.cab.z-T.len*T.cab.l*.34);g.add(glass);
   const wheelGeo=new THREE.CylinderGeometry(0.42,0.42,0.34,10);
   const wMat=matOf(0x15171b);
   const wpos=[[ T.w/2-0.05,-T.len*0.30],[-(T.w/2-0.05),-T.len*0.30],
@@ -456,12 +471,13 @@ function spawnAICar(){
   const T=CAR_TYPES[ti];
   return new Car(ti,T.colors[Math.floor(RNG()*T.colors.length)],0,0,0,'ai');
 }
-function spawnParkedCar(ti,x,z,h){
+function spawnParkedCar(ti,x,z,h,paint){
   const T=CAR_TYPES[ti];
-  new Car(ti,T.colors[Math.floor(RNG()*T.colors.length)],x,z,h,'parked');
+  const color=T.colors[Math.floor(RNG()*T.colors.length)];
+  new Car(ti,paint??color,x,z,h,'parked');
 }
 function spawnParked(){
-  spawnParkedCar(4,spawn.x,spawn.z,startingHeading);
+  spawnParkedCar(4,spawn.x,spawn.z,startingHeading,0xf0aa46);
   for(let i=0;i<70 && cars.length<26;i++){
     const p=roadSample(spawn.x,spawn.z,15,350);
     if(p && cars.every(c=>dist2(p.x,p.z,c.pos.x,c.pos.z)>8)) spawnParkedCar(randomCarType(),p.x,p.z,p.h);
